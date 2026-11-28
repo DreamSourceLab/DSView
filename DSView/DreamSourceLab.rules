@@ -1,1 +1,1 @@
-SUBSYSTEM=="usb", ATTRS{idVendor}=="2a0e", MODE="0666"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="2a0e", ENV{ID_SIGNAL_ANALYZER}="1", MODE="0660", GROUP="dialout"
