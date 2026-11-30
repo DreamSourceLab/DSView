@@ -186,7 +186,6 @@ void LogicSignal::paint_mid_align(QPainter &p, int left, int right, QColor fore,
         wave_lines.push_back(QLine(preX, preY, x, preY));
     }
 
-    p.setPen(_colour.isValid() ? _colour : fore);
     // Determine the waveform and fill colors.
     const QColor signalColor = _colour.isValid() ? _colour : fore;
     QColor fillColor = signalColor;
