@@ -182,7 +182,9 @@ find_package(Qt5Core QUIET)
 if(Qt5Core_FOUND)
 	message("----- Qt5:")
 	message(STATUS "	 includes:" ${Qt5Core_INCLUDE_DIRS})
-	#find_package(Qt5WinExtras REQUIRED)
+	if(WIN32)
+	    find_package(Qt5WinExtras REQUIRED)
+	endif()	
 	find_package(Qt5Widgets REQUIRED)
 	find_package(Qt5Gui REQUIRED)
 	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
@@ -190,6 +192,10 @@ if(Qt5Core_FOUND)
 	#set(QT_LIBRARIES Qt5::Gui Qt5::Widgets Qt5::WinExtras)
 	set(QT_INCLUDE_DIRS ${Qt5Gui_INCLUDE_DIRS} ${Qt5Widgets_INCLUDE_DIRS})
 	set(QT_LIBRARIES Qt5::Gui Qt5::Widgets)
+	if(WIN32)
+	    list(APPEND QT_INCLUDE_DIRS ${Qt5WinExtras_INCLUDE_DIRS})
+	    list(APPEND QT_LIBRARIES Qt5::WinExtras)
+	endif()
 	add_definitions(${Qt5Gui_DEFINITIONS} ${Qt5Widgets_DEFINITIONS})
 else()
 	find_package(Qt6Core QUIET)
@@ -557,7 +563,14 @@ if(WIN32)
         list(APPEND DSView_SOURCES applogo.rc)
 endif()
 
+
+if(WIN32)
+	list(APPEND DSView_HEADERS
+	DSView/pv/winshadow.h)
+endif()
+
 if(Qt5Core_FOUND)
+
 	qt5_wrap_cpp(DSView_HEADERS_MOC ${DSView_HEADERS})
 	qt5_wrap_ui(DSView_FORMS_HEADERS ${DSView_FORMS})
 	qt5_add_resources(DSView_RESOURCES_RCC ${DSView_RESOURCES})
@@ -642,6 +655,19 @@ add_executable(${PROJECT_NAME}
 )
 
 target_link_libraries(${PROJECT_NAME} ${DSVIEW_LINK_LIBS})
+
+if(WIN32)
+    target_sources(${PROJECT_NAME} PRIVATE
+        DSView/pv/winnativewidget.cpp
+        DSView/pv/winnativewidget.h
+        DSView/pv/winshadow.cpp
+    )
+
+    target_compile_definitions(${PROJECT_NAME} PRIVATE
+        UNICODE
+        _UNICODE
+    )
+endif()
 
 if(WIN32)
 # Pass -mwindows so that no "DOS box" will open when PulseView is started.
