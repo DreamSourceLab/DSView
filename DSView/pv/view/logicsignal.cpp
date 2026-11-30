@@ -186,8 +186,33 @@ void LogicSignal::paint_mid_align(QPainter &p, int left, int right, QColor fore,
         wave_lines.push_back(QLine(preX, preY, x, preY));
     }
 
-    p.setPen(_colour.isValid() ? _colour : fore);
+    // Determine the waveform and fill colors.
+    const QColor signalColor = _colour.isValid() ? _colour : fore;
+    QColor fillColor = signalColor;
+    fillColor.setAlpha(64);
+
+    // Shade the area beneath horizontal logic HIGH segments.
+    for (const QLine& line : wave_lines) {
+        if (line.y1() == high_offset &&
+            line.y2() == high_offset &&
+            line.x2() > line.x1()) {
+
+            p.fillRect(
+                QRect(
+                    line.x1(),
+                    high_offset,
+                    line.x2() - line.x1(),
+                    low_offset - high_offset
+                ),
+                fillColor
+            );
+        }
+    }
+
+    // Draw the original waveform over the shaded regions.
+    p.setPen(signalColor);
     p.drawLines(wave_lines.data(), wave_lines.size());
+
 }
 
 void LogicSignal::paint_caps(QPainter &p, QLineF *const lines,
